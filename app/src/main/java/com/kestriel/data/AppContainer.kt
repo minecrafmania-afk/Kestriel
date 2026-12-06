@@ -4,6 +4,7 @@ import android.content.Context
 import com.kestriel.cobalt.CobaltClient
 import com.kestriel.data.db.KestrielDatabase
 import com.kestriel.data.settings.SettingsRepository
+import com.kestriel.download.DownloadCoordinator
 import com.kestriel.download.DownloadRepository
 import com.kestriel.library.LibraryRepository
 import com.kestriel.vault.VaultRepository
@@ -18,6 +19,7 @@ interface AppContainer {
     val downloads: DownloadRepository
     val cobalt: CobaltClient
     val http: OkHttpClient
+    val coordinator: DownloadCoordinator
 }
 
 class DefaultAppContainer(context: Context) : AppContainer {
@@ -51,5 +53,15 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val cobalt: CobaltClient by lazy {
         CobaltClient(http)
+    }
+
+    override val coordinator: DownloadCoordinator by lazy {
+        DownloadCoordinator(
+            context = appContext,
+            http = http,
+            downloads = downloads,
+            library = library,
+            vault = vault,
+        )
     }
 }
