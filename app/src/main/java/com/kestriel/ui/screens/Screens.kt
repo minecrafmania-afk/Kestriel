@@ -7,7 +7,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -34,13 +33,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.ui.PlayerView
 import com.kestriel.KestrielApp
-import com.kestriel.cobalt.CobaltResult
 import com.kestriel.data.db.MediaEntity
 import com.kestriel.player.PlayerController
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.util.UUID
 
 @Composable
@@ -253,99 +248,6 @@ fun VaultScreen(modifier: Modifier = Modifier) {
             Text(message, color = MaterialTheme.colorScheme.secondary)
         }
         items.forEach { Text(it.name) }
-    }
-}
-
-@Composable
-fun BrowserScreen(modifier: Modifier = Modifier) {
-    var url by remember { mutableStateOf("https://") }
-    val context = LocalContext.current
-    val app = context.applicationContext as KestrielApp
-    val scope = rememberCoroutineScope()
-    var status by remember { mutableStateOf("") }
-
-    Column(
-        modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text("Browser / Grab", style = MaterialTheme.typography.headlineMedium)
-        OutlinedTextField(
-            value = url,
-            onValueChange = { url = it },
-            label = { Text("Media or page URL") },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = {
-                val name = url.substringAfterLast('/').ifBlank { "download.bin" }
-                    .substringBefore('?')
-                app.container.coordinator.enqueueAndPump(
-                    url = url.trim(),
-                    filename = name,
-                    destination = "library",
-                    source = "direct",
-                )
-                status = "Enqueued direct download"
-            }) { Text("Download direct") }
-            Button(onClick = {
-                scope.launch {
-                    val snap = app.container.settings.settings.first()
-                    if (snap.cobaltUrl.isBlank()) {
-                        status = "Cobalt URL empty — set via settings store or use direct"
-                        return@launch
-                    }
-                    status = "Cobalt…"
-                    val result = withContext(Dispatchers.IO) {
-                        app.container.cobalt.request(snap.cobaltUrl, snap.cobaltKey, url.trim())
-                    }
-                    when (result) {
-                        is CobaltResult.Tunnel -> {
-                            app.container.coordinator.enqueueAndPump(
-                                url = result.url,
-                                filename = result.filename ?: "cobalt.bin",
-                                destination = "library",
-                                source = "cobalt",
-                                resolvedUrl = result.url,
-                            )
-                            status = "Cobalt tunnel enqueued"
-                        }
-                        is CobaltResult.Redirect -> {
-                            app.container.coordinator.enqueueAndPump(
-                                url = result.url,
-                                filename = result.filename ?: "cobalt.bin",
-                                destination = "library",
-                                source = "cobalt",
-                                resolvedUrl = result.url,
-                            )
-                            status = "Cobalt redirect enqueued"
-                        }
-                        is CobaltResult.Picker -> {
-                            val first = result.items.firstOrNull()
-                            if (first == null) {
-                                status = "Empty picker"
-                            } else {
-                                app.container.coordinator.enqueueAndPump(
-                                    url = first.url,
-                                    filename = "cobalt-pick.bin",
-                                    destination = "library",
-                                    source = "cobalt",
-                                    resolvedUrl = first.url,
-                                )
-                                status = "Picker: took first of ${result.items.size}"
-                            }
-                        }
-                        is CobaltResult.Error -> status = result.message
-                    }
-                }
-            }) { Text("Cobalt") }
-        }
-        Text(
-            "WebView tabs land next. Direct + Cobalt grab work from this bar.",
-            color = MaterialTheme.colorScheme.secondary,
-        )
-        if (status.isNotBlank()) Text(status)
     }
 }
 
