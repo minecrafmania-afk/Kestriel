@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -25,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.kestriel.player.PlayerController
 import com.kestriel.ui.screens.BrowserScreen
+import com.kestriel.ui.screens.SettingsScreen
 import com.kestriel.ui.screens.DownloadsScreen
 import com.kestriel.ui.screens.LibraryScreen
 import com.kestriel.ui.screens.PlaylistsScreen
@@ -48,6 +50,7 @@ class MainActivity : ComponentActivity() {
                     Tab("Vault", Icons.Default.Lock),
                     Tab("Browser", Icons.Default.Language),
                     Tab("Downloads", Icons.Default.Download),
+                    Tab("Settings", Icons.Default.Settings),
                 )
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
@@ -70,7 +73,8 @@ class MainActivity : ComponentActivity() {
                         1 -> PlaylistsScreen(mod)
                         2 -> VaultScreen(mod)
                         3 -> BrowserScreen(mod)
-                        else -> DownloadsScreen(mod)
+                        4 -> DownloadsScreen(mod)
+                        else -> SettingsScreen(mod)
                     }
                 }
             }
