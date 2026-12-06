@@ -1,0 +1,3 @@
+-keepclassmembers class * extends androidx.media3.common.Player { *; }
+-dontwarn okhttp3.**
+-dontwarn okio.**
